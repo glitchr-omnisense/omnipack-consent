@@ -26,6 +26,13 @@
  # @glitchr/cookie) is served by consent-legacy.js, which reads the
  # data-consent-* attributes of the circle and the two parts marked "legacy".
  #
+ # To a screen reader: the circle says whether the panel is open (aria-expanded)
+ # and names no panel with aria-controls - Safari's accessibility audit then
+ # weighs the panel's hidden parts (the legacy list and button) as the page's
+ # own, an empty list and a nameless button. The question is a dialog, not a
+ # live region: aria-live="off", which @glitchr/flowjs/cookie keeps (before
+ # 1.6.6 it made it "polite", one more region on every page).
+ #
  # Anything with `data-consent-open` (a "Cookies" link of a sitemap) opens the panel:
  # once answered, the detailed section with the switches as recorded (consent.reopen).
  # The look: bundles/consent/css/consent.css, themed by --consent-* properties.
@@ -34,14 +41,14 @@
 {% set _id = 'ga-cookie-' ~ (place ?? 'footer') %}
 <link rel="stylesheet" href="{{ asset('bundles/consent/css/consent.css') }}">
 <div class="ga-cookie" data-consent data-consent-groups="{{ _options.groups|json_encode }}" data-consent-features="{{ _options.features|json_encode }}" data-consent-labels="{{ _options.labels|json_encode }}" data-consent-countdown="{{ _options.countdown }}" data-consent-action="{{ _options.action }}" data-consent-erase="{{ _options.erase|json_encode }}" data-consent-dismiss="{{ _options.dismiss }}" data-consent-ignore="{{ _options.ignore|json_encode }}"{% if (floating ?? true) is same as(false) %} data-consent-floating="false"{% endif %}>
-    <button type="button" class="ga-cookie-button" data-consent-toggle aria-expanded="false" aria-controls="{{ _id }}" aria-label="{{ '@consent.label'|trans }}"
+    <button type="button" class="ga-cookie-button" data-consent-toggle aria-expanded="false" aria-label="{{ '@consent.label'|trans }}"
             data-accepted-label="{{ '@consent.accepted'|trans }}" data-refused-label="{{ '@consent.refused'|trans }}" title="{{ '@consent.accepted'|trans }}">
         {%- if icon is defined -%}{{ icon|raw }}{%- else -%}
         <svg class="ga-cookie-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5Zm-3.5 7a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Zm6 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Zm-5 3a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z"/></svg>
         {%- endif -%}
     </button>
     <div class="ga-cookie-panel" id="{{ _id }}" data-consent-banner hidden>
-        <div class="ga-cookie-summary" data-consent-summary role="dialog" aria-label="{{ '@consent.label'|trans }}">
+        <div class="ga-cookie-summary" data-consent-summary role="dialog" aria-label="{{ '@consent.label'|trans }}" aria-live="off">
             <p class="ga-cookie-text" data-consent-text="text">{{ '@consent.text'|trans({privacy: _options.privacy ?? 'none'})|raw }}</p>
             {# legacy: the switches consent-legacy.js builds #}
             <ul class="ga-cookie-features" aria-label="{{ '@consent.details'|trans }}" hidden></ul>

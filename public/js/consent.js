@@ -182,7 +182,6 @@
             if (!b) return;
             b.setAttribute('aria-expanded', mine ? 'true' : 'false');
             b.title = b.getAttribute(refused ? 'data-refused-label' : 'data-accepted-label') || '';
-            if (mine && root.id) b.setAttribute('aria-controls', root.id);
         });
         contain();
     }

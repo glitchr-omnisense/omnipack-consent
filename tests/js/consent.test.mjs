@@ -40,6 +40,26 @@ test('a first visit: the question floats, counted down, and offers to customize'
     assert.equal(document.querySelectorAll('[data-consent-refuse]').length, 1);
 });
 
+test('to a screen reader: the circle names no panel, and the question is no live region', async () => {
+    const { Consent, errors, $, click } = await page(circle({ countdown: 10, config: settings({ countdown: { duration: 10, action: 'default' } }) }));
+
+    assert.deepEqual(errors, []);
+    const toggle = $('[data-consent-toggle]');
+    assert.equal(toggle.getAttribute('aria-expanded'), 'true');
+    assert.equal(toggle.hasAttribute('aria-controls'), false, 'aria-controls would make Safari weigh the panel\'s hidden legacy parts');
+    assert.equal($('[data-consent-summary]').getAttribute('role'), 'dialog');
+    assert.equal($('[data-consent-summary]').getAttribute('aria-live'), 'off', '@glitchr/flowjs/cookie keeps the value written');
+
+    click('[data-consent-accept]');
+    assert.equal(Consent.undecided(), false);
+    click(toggle);
+    assert.equal(toggle.getAttribute('aria-expanded'), 'true', 'opened again by the circle');
+    assert.equal(toggle.hasAttribute('aria-controls'), false);
+    click(toggle);
+    assert.equal(toggle.getAttribute('aria-expanded'), 'false');
+    assert.equal(toggle.hasAttribute('aria-controls'), false);
+});
+
 test('"Tout refuser" and "Tout accepter" of the detailed section', async () => {
     const { Consent, click, $ } = await page(circle(), { local: { 'cookie/USER': 'true' } });
 

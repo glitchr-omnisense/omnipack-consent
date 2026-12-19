@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.2.2
+
+- Safari's accessibility audit passes the panel. The circle no longer names its panel with `aria-controls`
+  (`aria-expanded` says it is open): through it Safari weighed the panel's hidden legacy parts as the page's own, a
+  nameless "save" button and empty lists on every page. The question carries `aria-live="off"`: it is a dialog, and
+  @glitchr/flowjs/cookie before 1.6.6 made it one more live region on every page.
+
 ## 2.2.1
 
 - The floating panel no longer moves for Symfony's web debug toolbar: nothing of the page reacts to the profiler. The
